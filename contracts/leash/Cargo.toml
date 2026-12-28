@@ -1,0 +1,18 @@
+[package]
+name = "leash"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Leash: a Soroban smart account that gives an AI agent a scoped, revocable spending allowance."
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ed25519-dalek = { version = "2", default-features = false, features = ["alloc"] }
+rand = "0.8"

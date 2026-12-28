@@ -1,0 +1,19 @@
+{
+  "name": "leash",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Leash: a Stellar smart account that gives an AI agent a scoped, revocable USDC allowance.",
+  "scripts": {
+    "test": "cargo test -p leash",
+    "build:contract": "stellar contract build --package leash",
+    "api": "node api/server.mjs",
+    "agent": "node agent/run.mjs",
+    "dashboard:build": "npm --prefix dashboard run build",
+    "dashboard": "node dashboard/server.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}

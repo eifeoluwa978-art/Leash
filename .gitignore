@@ -1,0 +1,16 @@
+# Rust
+target
+
+# Local settings
+.soroban
+.stellar
+
+# Node
+node_modules
+dashboard/node_modules
+dashboard/dist
+
+# Demo secrets — never commit
+.demo
+.env
+.env.*

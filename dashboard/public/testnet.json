@@ -1,0 +1,45 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "asset": {
+    "code": "USDC",
+    "kind": "circle-testnet-usdc",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7,
+    "note": "Real Circle USDC on Stellar testnet, bought on the testnet DEX with Friendbot XLM. Circle faucet is browser-only."
+  },
+  "contracts": {
+    "leash": "CDKE4OPJ6MMXM2QGGV4QMAXLVCTWJ3GHNNMVPY2OUUK7Y2XID2OCKVGV",
+    "wasmHash": "16d4ae2e4d642a7ee86ef7b03faa4c33ff084e942af65b511d6f3a70ef574139"
+  },
+  "accounts": {
+    "owner": "GD2Q4DZDYXJNHZERVVK4VNR3XYTIFJF4VJLZDMB54B6IAJMISRVLGJR5",
+    "agent": "GD4HUVVMI452MFZOTXSNXD6QSZJMS4VIOITBXT2E2XJAVEJYJ4AVYQMN",
+    "merchant": "GDV6QR2CJXIPT2DGITHJZLAG7TYJKN7PZZWN7EH54UF6NYC6B6XFAUJW"
+  },
+  "policy": {
+    "dailyCap": "100000000",
+    "perTxMax": "10000000",
+    "pricePerRequest": "1000000"
+  },
+  "transactions": {
+    "buyUsdc": "7ca5b190c5b2533a945c671553c647282c2c24f596079722570ec293a46ec94b",
+    "uploadWasm": "939aa6bb4c4672772f8eaf3015015279939d8704dcbdf4bb8cf6866d24044eb6",
+    "deploy": "83346be567c351d18e82ce63114bd93f5e99e9d2facbc2a7ce35c3a15d64969b",
+    "fund": "2d8e28925806ea70fa4fac2517ccd5aa99f5b329ced1674a2aabfbf5fc01794e",
+    "grant": "639361b15dd8c55c013f7173ddb6aca045d2a014ab675dc579fe42343627da7c",
+    "agentPay": "763e8e52e83e9498a8621029bda81f7e84eb67586f1ee4bde242da0c397292be",
+    "requestOverLimit": "c174a2179de4ace0d6c48e1d55fc8c5ae5a1b7157acf8ad19bb9ac62d1d5a54f",
+    "approve": "995358fc07dbf5ad059d808463ae45b8c7fd9f753a1cdb0c4ef3c3c2c601afab",
+    "revoke": "ecda0190f8483809d23b618d243156448e29e73c994748b21276f3396766f8a6",
+    "regrant": "b485cfd48c51f28b83c8e2d40541ffe87f07ab54423830a275cbba1bec053fc8",
+    "pendingForDashboard": "9c2e1f3a6552f479d9e977c5d6d3b6910b1a94cbdc34c0bdc7956dc3a9421daa"
+  },
+  "blocked": {
+    "overLimitPay": "simulation failed with Error(Contract, #8) NeedsApproval; the network rejected the payment before submission",
+    "payAfterRevoke": "simulation failed with Error(Contract, #4) Revoked"
+  }
+}
