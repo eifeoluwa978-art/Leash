@@ -39,7 +39,7 @@ async function waitFor(url, tries = 40) {
 await run("npm", ["--prefix", "dashboard", "run", "build"]);
 
 const api = start("node", ["api/server.mjs"]);
-const dash = start("node", ["dashboard/server.mjs"]);
+const dash = start("node", ["scripts/dashboard-server.mjs"]);
 
 const stop = () => {
   api.kill("SIGTERM");

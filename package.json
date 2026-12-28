@@ -10,7 +10,7 @@
     "api": "node api/server.mjs",
     "agent": "node agent/run.mjs",
     "dashboard:build": "npm --prefix dashboard run build",
-    "dashboard": "node dashboard/server.mjs",
+    "dashboard": "node scripts/dashboard-server.mjs",
     "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
