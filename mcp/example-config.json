@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "leash": {
+      "command": "node",
+      "args": ["mcp/server.mjs"],
+      "env": {
+        "LEASH_AGENT_SECRET": "S...agent-testnet-secret...",
+        "LEASH_DEPLOYMENT": "deployments/testnet.json"
+      }
+    },
+    "stellar-raven": {
+      "url": "https://raven.stellar.org/mcp"
+    }
+  }
+}

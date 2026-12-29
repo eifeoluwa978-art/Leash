@@ -11,9 +11,12 @@
     "agent": "node agent/run.mjs",
     "dashboard:build": "npm --prefix dashboard run build",
     "dashboard": "node scripts/dashboard-server.mjs",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "mcp": "node mcp/server.mjs",
+    "mcp:demo": "node mcp/demo.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@stellar/stellar-sdk": "17.4.0"
   }
 }
