@@ -64,6 +64,7 @@ async function recentEvents(deployment) {
       return {
         id: event.id,
         ledger: event.ledger,
+        closedAt: event.ledgerClosedAt || null,
         txHash: event.txHash,
         topics: jsonSafe(topics),
         value,
