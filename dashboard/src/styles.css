@@ -195,10 +195,21 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   justify-content: stretch;
 }
 
+.try { margin-bottom: 16px; }
+.steps {
+  margin: 12px 0 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.sandbox-log { margin-top: 14px; }
+.sandbox-log li { grid-template-columns: 9rem 1fr auto; align-items: start; }
+.log-detail { overflow-wrap: anywhere; line-height: 1.4; }
+
 @media (max-width: 800px) {
   .top, .grid, .pending li { display: grid; grid-template-columns: 1fr; }
   .status-card { justify-items: start; }
   .big { font-size: 44px; }
   dl { grid-template-columns: 1fr 1fr; }
-  .events li { grid-template-columns: 1fr; gap: 4px; }
+  .events li, .sandbox-log li { grid-template-columns: 1fr; gap: 4px; }
 }

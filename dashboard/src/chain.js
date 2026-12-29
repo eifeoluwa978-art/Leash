@@ -22,7 +22,7 @@ export async function loadDeployment() {
 }
 
 async function simulateView(deployment, method) {
-  const server = new rpc.Server(RPC);
+  const server = new rpc.Server(deployment.rpcUrl || RPC);
   const account = await server.getAccount(deployment.accounts.owner);
   const tx = new TransactionBuilder(account, {
     fee: BASE_FEE,
@@ -39,7 +39,7 @@ async function simulateView(deployment, method) {
 }
 
 async function recentEvents(deployment) {
-  const server = new rpc.Server(RPC);
+  const server = new rpc.Server(deployment.rpcUrl || RPC);
   const latest = await server.getLatestLedger();
   const page = await server.getEvents({
     startLedger: Math.max(1, latest.sequence - 8000),
@@ -72,16 +72,24 @@ async function recentEvents(deployment) {
     .reverse();
 }
 
-export async function readChainState() {
-  const deployment = await loadDeployment();
+export async function readChainState(deployment) {
+  const resolved = deployment || (await loadDeployment());
   const [budget, session, pending, allowlist, events] = await Promise.all([
-    simulateView(deployment, "get_budget"),
-    simulateView(deployment, "get_session").catch(() => null),
-    simulateView(deployment, "get_pending"),
-    simulateView(deployment, "get_allowlist"),
-    recentEvents(deployment),
+    simulateView(resolved, "get_budget"),
+    simulateView(resolved, "get_session").catch(() => null),
+    simulateView(resolved, "get_pending"),
+    simulateView(resolved, "get_allowlist"),
+    recentEvents(resolved),
   ]);
-  return { budget, session, pending, allowlist, events, deployment, writable: false };
+  return {
+    budget,
+    session,
+    pending,
+    allowlist,
+    events,
+    deployment: resolved,
+    writable: false,
+  };
 }
 
 export async function readState() {
@@ -110,6 +118,10 @@ export function usdc(stroops) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
   });
+}
+
+export function assetCode(deployment) {
+  return deployment?.asset?.code || "USDC";
 }
 
 export function short(id) {
