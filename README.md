@@ -6,6 +6,15 @@ Leash is a Stellar smart account that lets a human owner fund a wallet with USDC
 
 This repository is a submission for **Stellar Hacks: Full Orbit**.
 
+## Features
+
+- Soroban smart account with a daily cap, per-payment max, recipient allowlist, expiry, and instant revoke.
+- Owner approval for payments above the per-payment max.
+- Custom-account `__check_auth` so an agent key can authorize only policy-matching USDC transfers.
+- x402-style paid API: the agent pays on chain, then retries with the transaction hash.
+- Dashboard with a **Try it yourself** sandbox. A visitor needs no wallet. The page funds fresh testnet keys with Friendbot, deploys a new Leash instance from the published WASM, and walks through grant, pay, over-limit approval, and revoke, with a stellar.expert link for each transaction.
+- MCP server so an agent can call `get_budget`, `pay`, `request_approval`, and `list_payments`. The server holds only the agent key. The contract still enforces the limits.
+
 ## Who it is for
 
 People and teams who want agents to buy APIs, data, or services without handing over a seed phrase or an unlimited balance. The owner keeps custody. The agent gets a budget.
@@ -62,7 +71,8 @@ flowchart LR
   Leash -->|USDC SAC transfer| Merchant[Allowlisted merchant]
   API -->|verify transfer event| RPC[Soroban testnet RPC]
   Dash[Dashboard] -->|read budget, pending, events| RPC
-  Dash -->|local demo only| Leash
+  Dash -->|Try it yourself sandbox| Leash
+  MCP[Leash MCP server] -->|agent pay within limits| Leash
 ```
 
 Policy lives in the contract:
@@ -98,6 +108,22 @@ Contract tests:
 cargo test -p leash
 ```
 
+Public sandbox smoke, which creates a fresh testnet instance and does not touch the showcase contract:
+
+```sh
+node scripts/sandbox-smoke.mjs
+```
+
+MCP demo. An MCP client creates a sandbox, then calls the Leash tools. The owner key is not given to the server:
+
+```sh
+npm run mcp:demo
+```
+
+Point an MCP client at the server with `mcp/example-config.json`. Replace the placeholder agent secret. The same file also shows Stellar Raven at `https://raven.stellar.org/mcp`. Raven is the hosted Stellar MCP for docs and live ecosystem data. It searches and queries; it does not sign payments. Leash is the spending tool beside it. Stellar Skills, including the Agent Payments skill, are documented at https://developers.stellar.org/docs/build/building-with-ai and https://skills.stellar.org.
+
+A two-minute recording script is in [DEMO.md](DEMO.md).
+
 ### Environment variables
 
 No secrets are required to view the dashboard. Optional overrides:
@@ -109,6 +135,7 @@ No secrets are required to view the dashboard. Optional overrides:
 | `LEASH_API_PORT` | Paid API port, default `4021` |
 | `LEASH_DASHBOARD_PORT` | Dashboard port, default `4173` |
 | `LEASH_API_URL` | Paid API URL used by the agent, default `http://127.0.0.1:4021` |
+| `LEASH_DEPLOYMENT` | Deployment JSON for the MCP server, default `.demo/deployment.json` or `deployments/testnet.json` |
 
 `.demo/` is gitignored. Do not commit secret keys.
 
@@ -117,14 +144,18 @@ No secrets are required to view the dashboard. Optional overrides:
 - The weather API returns deterministic demo weather. The payment and the USDC transfer are real testnet transactions.
 - The paid API is an **x402-style** seller. It returns HTTP 402 and verifies the on-chain USDC transfer from the Leash contract. It does **not** settle through the Coinbase or OpenZeppelin x402 facilitators. Those facilitators expect a classic account to sign a USDC `transfer` auth entry, and they require an API key. Wiring a custom `__check_auth` signature into that facilitator path is unfinished.
 - Smart Account Kit and OpenZeppelin smart-account WASM are not deployed. Policy is implemented in this contract's `__check_auth` and `pay` paths.
-- The public dashboard is a live read-only view of testnet state. Approve, reject, grant, and revoke need the local demo server, which holds the testnet keys off the page.
+- The showcase panel reads the live Circle USDC deployment. Its approve, reject, grant, and revoke buttons work only on the local demo server, which holds those testnet keys off the page.
+- **Try it yourself** deploys a fresh Leash instance and spends testnet XLM through the native Stellar Asset Contract. Circle USDC cannot be minted for every visitor, so the sandbox does not use the showcase USDC balance. The sandbox WASM hash is the already deployed Leash WASM.
+- Sandbox keys are generated in the browser and kept in `sessionStorage` for that tab. They are testnet-only. The page rate-limits new sandboxes to 3 per hour, with 45 seconds between starts. Friendbot can still throttle or slow down; the page retries and asks the visitor to try again.
+- The MCP server can pay and request approval. It cannot approve, reject, or revoke, because it never loads the owner key.
 - Passkeys / WebAuthn are not implemented. Owner and agent sign with Ed25519 testnet keys.
 - There is no fee sponsorship relayer. The agent account pays Soroban fees in Friendbot XLM.
+- OpenZeppelin Contracts v0.8 and Smart Account Kit are not wired in.
 
 ## Judging notes
 
-Working product: contract tests pass; the contract is deployed; fund, grant, agent pay, blocked over-limit, approve, and revoke are recorded above; the agent can pay the 402 API; the dashboard reads the same contract.
+Working product: contract tests pass; the showcase contract is deployed; fund, grant, agent pay, blocked over-limit, approve, and revoke are recorded above; the agent can pay the 402 API; a visitor can repeat the allowance flow in the dashboard sandbox.
 
-Innovation: a scoped agent session plus an x402-style paid API, so the agent spends from the smart account rather than from its own wallet.
+Innovation: a scoped agent session, an x402-style paid API, and an MCP server that can spend only through the same on-chain limits.
 
 Market fit: every agent demo eventually asks for a wallet. Leash is the allowance layer in front of that request.

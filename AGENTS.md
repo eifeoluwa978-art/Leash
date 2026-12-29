@@ -41,11 +41,17 @@ Do not build the contract with plain `cargo build --target wasm32v1-none`. Use `
 - `contracts/leash/src/test.rs` — unit tests
 - `api/server.mjs` — x402-style HTTP 402 weather API
 - `agent/run.mjs` — agent that pays the API through Leash
-- `dashboard/` — React dashboard
+- `dashboard/` — React dashboard, including the public Try-it-yourself sandbox
+- `mcp/` — MCP server, example client config, and `npm run mcp:demo`
 - `deployments/testnet.json` — public contract IDs and recorded hashes
 - `.demo/` — local secrets, gitignored
+- `DEMO.md` — two-minute walkthrough
+
+Sandbox smoke: `node scripts/sandbox-smoke.mjs`. MCP demo: `npm run mcp:demo`. Neither command rewrites `deployments/testnet.json`.
 
 ## Further reading
 
 - https://developers.stellar.org/docs/build/guides/contract-accounts
 - https://developers.stellar.org/docs/build/agentic-payments/x402
+- https://developers.stellar.org/docs/build/building-with-ai
+- https://raven.stellar.org/mcp
