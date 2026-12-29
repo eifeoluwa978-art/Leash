@@ -6,6 +6,18 @@ Leash is a Stellar smart account that lets a human owner fund a wallet with USDC
 
 This repository is a submission for **Stellar Hacks: Full Orbit**.
 
+- Live demo: https://leash-e2ac.apps.grok.bot
+- Source: https://github.com/eifeoluwa978-art/leash
+- Showcase contract: [`CDKE4OPJ6MMXM2QGGV4QMAXLVCTWJ3GHNNMVPY2OUUK7Y2XID2OCKVGV`](https://stellar.expert/explorer/testnet/contract/CDKE4OPJ6MMXM2QGGV4QMAXLVCTWJ3GHNNMVPY2OUUK7Y2XID2OCKVGV)
+
+## Run
+
+```sh
+./scripts/start.sh
+```
+
+That installs dependencies, builds the dashboard, starts the paid API on port 4021 and the dashboard on port 4173, and runs the agent once against the deployed testnet contract. Full instructions are in [How to run](#how-to-run).
+
 ## Features
 
 - Soroban smart account with a daily cap, per-payment max, recipient allowlist, expiry, and instant revoke.
