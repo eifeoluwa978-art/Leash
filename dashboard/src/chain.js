@@ -6,6 +6,7 @@ import {
   rpc,
   scValToNative,
 } from "@stellar/stellar-sdk";
+import { withRpcRetry } from "./sandbox-core.js";
 
 const RPC = "https://soroban-testnet.stellar.org";
 
@@ -23,7 +24,7 @@ export async function loadDeployment() {
 
 async function simulateView(deployment, method) {
   const server = new rpc.Server(deployment.rpcUrl || RPC);
-  const account = await server.getAccount(deployment.accounts.owner);
+  const account = await withRpcRetry(() => server.getAccount(deployment.accounts.owner));
   const tx = new TransactionBuilder(account, {
     fee: BASE_FEE,
     networkPassphrase: Networks.TESTNET,
@@ -31,7 +32,7 @@ async function simulateView(deployment, method) {
     .addOperation(new Contract(deployment.contracts.leash).call(method))
     .setTimeout(30)
     .build();
-  const sim = await server.simulateTransaction(tx);
+  const sim = await withRpcRetry(() => server.simulateTransaction(tx));
   if (!rpc.Api.isSimulationSuccess(sim)) {
     throw new Error(sim.error || `simulate ${method} failed`);
   }
@@ -40,12 +41,14 @@ async function simulateView(deployment, method) {
 
 async function recentEvents(deployment) {
   const server = new rpc.Server(deployment.rpcUrl || RPC);
-  const latest = await server.getLatestLedger();
-  const page = await server.getEvents({
-    startLedger: Math.max(1, latest.sequence - 8000),
-    filters: [{ type: "contract", contractIds: [deployment.contracts.leash] }],
-    limit: 40,
-  });
+  const latest = await withRpcRetry(() => server.getLatestLedger());
+  const page = await withRpcRetry(() =>
+    server.getEvents({
+      startLedger: Math.max(1, latest.sequence - 8000),
+      filters: [{ type: "contract", contractIds: [deployment.contracts.leash] }],
+      limit: 40,
+    }),
+  );
   return (page.events || [])
     .map((event) => {
       const topics = (event.topic || []).map((t) => {

@@ -34,6 +34,29 @@ const ERRORS = {
   13: "SessionActive",
 };
 
+const TRANSIENT_RPC =
+  /timeout|timed out|ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|fetch failed|network|socket hang up|429|502|503|504/i;
+
+function isTransientRpcError(err) {
+  const message = String(err?.message || err || "");
+  if (/Error\(Contract,\s*#\d+\)/.test(message)) return false;
+  return TRANSIENT_RPC.test(message);
+}
+
+export async function withRpcRetry(fn, attempts = 4, baseMs = 400) {
+  let last;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      last = err;
+      if (!isTransientRpcError(err) || attempt === attempts) throw err;
+      await new Promise((resolve) => setTimeout(resolve, baseMs * 2 ** (attempt - 1)));
+    }
+  }
+  throw last;
+}
+
 export function nativeSacId() {
   return Asset.native().contractId(Networks.TESTNET);
 }
@@ -105,7 +128,7 @@ async function friendbot(address, onProgress, label) {
 async function submit(secret, operation) {
   const keypair = Keypair.fromSecret(secret);
   const rpcServer = server();
-  const account = await rpcServer.getAccount(keypair.publicKey());
+  const account = await withRpcRetry(() => rpcServer.getAccount(keypair.publicKey()));
   const built = new TransactionBuilder(account, {
     fee: BASE_FEE,
     networkPassphrase: Networks.TESTNET,
@@ -113,15 +136,15 @@ async function submit(secret, operation) {
     .addOperation(operation)
     .setTimeout(90)
     .build();
-  const prepared = await rpcServer.prepareTransaction(built);
+  const prepared = await withRpcRetry(() => rpcServer.prepareTransaction(built));
   prepared.sign(keypair);
-  const sent = await rpcServer.sendTransaction(prepared);
+  const sent = await withRpcRetry(() => rpcServer.sendTransaction(prepared));
   if (sent.status === "ERROR") {
     throw new Error(`submit failed: ${JSON.stringify(sent.errorResult || sent)}`);
   }
   for (let i = 0; i < 40; i++) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    const got = await rpcServer.getTransaction(sent.hash);
+    const got = await withRpcRetry(() => rpcServer.getTransaction(sent.hash));
     if (got.status === "SUCCESS") {
       return {
         hash: sent.hash,

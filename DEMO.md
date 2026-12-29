@@ -34,7 +34,7 @@ In a terminal:
 npm run mcp:demo
 ```
 
-An MCP client calls `get_budget`, `pay`, and `request_approval`. The 2.5 payment is refused by the contract. The owner key is not loaded by the MCP server.
+An MCP client calls `get_budget`, `pay`, and `request_approval`. The run also pays a local HTTP 402 API and retries with the transaction hash. The 2.5 payment is refused by the contract with `NeedsApproval`. The owner key is not loaded by the MCP server. The sanitized transcript is [docs/agent-trace.md](docs/agent-trace.md).
 
 ## 1:55 — Close
 

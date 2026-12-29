@@ -1,12 +1,14 @@
 import http from "node:http";
 import { StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { loadDeployment } from "../lib/leash.mjs";
+import { withRpcRetry } from "../lib/rpc-retry.mjs";
 
 const PORT = Number(process.env.LEASH_API_PORT || 4021);
 const deployment = loadDeployment();
 const PRICE = deployment.policy.pricePerRequest;
 const PAY_TO = deployment.accounts.merchant;
 const ASSET = deployment.asset.sac;
+const ASSET_CODE = deployment.asset?.code || "asset";
 const LEASH = deployment.contracts.leash;
 const usedPayments = new Set();
 
@@ -26,7 +28,7 @@ function paymentRequired(resource) {
           areFeesSponsored: false,
           leash: LEASH,
           settlement: "leash.pay",
-          note: "Pay by invoking Leash.pay from the agent session. This seller verifies the on-chain USDC transfer. It is an x402-style HTTP 402 flow, not a Coinbase or OpenZeppelin facilitator settlement.",
+          note: `Pay by invoking Leash.pay from the agent session. This seller verifies the on-chain ${ASSET_CODE} transfer. It is an x402-style HTTP 402 flow, not a Coinbase or OpenZeppelin facilitator settlement.`,
         },
       },
     ],
@@ -46,17 +48,22 @@ async function verifyPayment(txHash) {
   if (!txHash) return { ok: false, reason: "missing payment" };
   if (usedPayments.has(txHash)) return { ok: false, reason: "payment already used" };
 
-  const res = await fetch(deployment.rpcUrl, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: 1,
-      method: "getTransaction",
-      params: { hash: txHash },
-    }),
-  });
-  const json = await res.json();
+  const json = await withRpcRetry(async () => {
+    const res = await fetch(deployment.rpcUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "getTransaction",
+        params: { hash: txHash },
+      }),
+    });
+    if (res.status === 429 || res.status >= 500) {
+      throw new Error(`RPC getTransaction failed with HTTP ${res.status}`);
+    }
+    return res.json();
+  }, { label: "api getTransaction" });
   const result = json.result;
   if (!result || result.status !== "SUCCESS") {
     return { ok: false, reason: "transaction not successful" };
@@ -103,7 +110,7 @@ function weatherFor(city) {
     temperatureC: 12 + (seed % 16),
     conditions,
     source: "Leash demo weather (paid)",
-    paidWith: "USDC on Stellar testnet via Leash",
+    paidWith: `${ASSET_CODE} on Stellar testnet via Leash`,
   };
 }
 
@@ -154,7 +161,7 @@ const server = http.createServer(async (req, res) => {
     try {
       const verified = await verifyPayment(txHash);
       if (!verified.ok) {
-        send(res, 402, { error: verified.reason, ...paymentRequired(url.pathname) });
+        send(res, 402, { ...paymentRequired(url.pathname), reason: verified.reason });
         return;
       }
       send(res, 200, weatherFor(city), {

@@ -9,6 +9,9 @@ This repository is a submission for **Stellar Hacks: Full Orbit**.
 - Live demo: https://leash-e2ac.apps.grok.bot
 - Source: https://github.com/eifeoluwa978-art/leash
 - Showcase contract: [`CDKE4OPJ6MMXM2QGGV4QMAXLVCTWJ3GHNNMVPY2OUUK7Y2XID2OCKVGV`](https://stellar.expert/explorer/testnet/contract/CDKE4OPJ6MMXM2QGGV4QMAXLVCTWJ3GHNNMVPY2OUUK7Y2XID2OCKVGV)
+- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Agent trace: [docs/agent-trace.md](docs/agent-trace.md)
+- Devpost draft: [docs/DEVPOST.md](docs/DEVPOST.md)
 
 ## Run
 
@@ -25,7 +28,7 @@ That installs dependencies, builds the dashboard, starts the paid API on port 40
 - Custom-account `__check_auth` so an agent key can authorize only policy-matching USDC transfers.
 - x402-style paid API: the agent pays on chain, then retries with the transaction hash.
 - Dashboard with a **Try it yourself** sandbox. A visitor needs no wallet. The page funds fresh testnet keys with Friendbot, deploys a new Leash instance from the published WASM, and walks through grant, pay, over-limit approval, and revoke, with a stellar.expert link for each transaction.
-- MCP server so an agent can call `get_budget`, `pay`, `request_approval`, and `list_payments`. The server holds only the agent key. The contract still enforces the limits.
+- MCP server so an agent can call `get_budget`, `pay`, `request_approval`, and `list_payments`. The server holds only the agent key. The contract still enforces the limits. Tool failures return typed codes, including `NeedsApproval`, `Revoked`, `OverDailyCap`, `NotAllowlisted`, and `Expired`. A recorded run is in [docs/agent-trace.md](docs/agent-trace.md).
 
 ## Who it is for
 

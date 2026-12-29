@@ -22,7 +22,7 @@ import {
   recentEvents,
   simulateView,
 } from "../lib/leash.mjs";
-import { explainFailure } from "../dashboard/src/sandbox-core.js";
+import { classifyToolError } from "../lib/tool-errors.mjs";
 
 function text(value) {
   return {
@@ -31,9 +31,10 @@ function text(value) {
 }
 
 function fail(err) {
+  const classified = classifyToolError(err);
   return {
     isError: true,
-    content: [{ type: "text", text: explainFailure(err) }],
+    content: [{ type: "text", text: JSON.stringify(classified, null, 2) }],
   };
 }
 
