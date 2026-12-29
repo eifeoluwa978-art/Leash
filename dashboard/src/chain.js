@@ -93,12 +93,25 @@ export async function readChainState(deployment) {
   };
 }
 
+// The local demo server exposes /api/state. The published dashboard is static
+// and has no such route, so a missing endpoint is remembered and not polled again.
+let localApiMissing = false;
+
+function canUseLocalApi() {
+  if (localApiMissing || typeof location === "undefined") return false;
+  return location.hostname === "127.0.0.1" || location.hostname === "localhost";
+}
+
 export async function readState() {
-  try {
-    const res = await fetch("/api/state");
-    if (res.ok) return res.json();
-  } catch {
-    // Published static build has no local API.
+  if (canUseLocalApi()) {
+    try {
+      const res = await fetch("/api/state");
+      const type = res.headers.get("content-type") || "";
+      if (res.ok && type.includes("application/json")) return res.json();
+      if (res.status === 404 || !type.includes("application/json")) localApiMissing = true;
+    } catch {
+      // Local server is not running. Read the public testnet state instead.
+    }
   }
   return readChainState();
 }
